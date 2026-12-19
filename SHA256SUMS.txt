@@ -1,0 +1,2 @@
+8466f8dfd2d2b709d62b1e41d8ce9f6a5c6186e7a7a4ca1dbbbac4ae5ec39705  monarch-core-v0.2.0-arm64-v8a.so
+1e0d922e8f801c67a7956b7ace53e92f65616dafce8173665af377d32b818067  monarch-core-v0.2.0-armeabi-v7a.so
