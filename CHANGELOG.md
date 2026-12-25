@@ -1,3 +1,31 @@
+# Monarch Core v0.4.0
+
+Релизные Android-библиотеки ядра (`16 КБ` ELF alignment для `.so` и `arm64-v8a` AAR).
+
+## Изменения
+### XHTTP (общие для `.so` и `.aar`)
+- Добавлен пул переиспользования HTTP/2-соединений (**XMUX**) с keep-alive PING, контролем `maxConnections` при холодном старте, отслеживанием поколения при сбросе, вытеснением простаивающих соединений и одной повторной попыткой на переиспользованном соединении.
+- Переработан `packet-up`: буферизация и объединение мелких записей, учёт `scMinPostsIntervalMs`, честное ожидание завершения отправок при `flush`/`shutdown` и проброс ошибок uplink/GET и HTTP-статусов `!= 200` в поток.
+- Добавлена поддержка раздельной загрузки **`downloadSettings`**, fallback `packet-up`/`stream-up` поверх HTTP/1.1 (`Content-Length` keep-alive) и строгий разбор `Transfer-Encoding`/`Content-Length`/trailers с проверкой CRLF/NUL.
+- В AAR добавлены недостающие маркеры обфускации (`{key}-Length`, `{key}-Upstream: 1`, `{key}_upstream=1`) для совместимости с Xray/sing-box.
+- В `.so` исправлена обработка `tls.reality` без `tls.enabled` и отключён `flow`/Vision на не-TCP транспортах (включая XHTTP).
+- Унифицированы окна HTTP/2 (512 КиБ / 1 МиБ) и устранены возможные зависания записи при `poll_capacity == 0`.
+
+### Каскадные ноды (`detour`)
+- Добавлена поддержка `detour` для **WireGuard / AmneziaWG** и **Hysteria2** (включая Salamander) поверх UDP-туннеля.
+- В **MASQUE** улучшен выбор H3/H2 при работе через `detour` и исправлен fallback H3 → H2 в `.so`.
+- Нижний предел MTU в `IpStack` снижен до `576`, а для вложенных туннелей MTU автоматически ограничивается `1200`.
+- Разделены сброс одного узла и сброс всей цепочки (`reset()` / `reset_chain()`), чтобы переключение узла не обрывало общий хоп.
+- В AAR: добавлен рабочий режим `warp_over_proxy`, `awg` исключён из автоматической обёртки `proxy_over_warp`, TLS-фрагментация применяется только на внешнем хопе, DNS внутри `IpStack` переведён на параллельный запрос (общий таймаут 2.5 с), добавлена защита от циклов через `selector`/`urltest` и увеличен таймаут `urltest` для каскадов (6 с).
+- В парсерах добавлено чтение `dialerProxy` для `vless`, `hysteria2`, `wireguard`/`awg`, сохранение `xmux`/`downloadSettings` и корректное переписывание ссылок `detour` при дедупликации тегов (в AAR также перенос `obfs`, `up_mbps`/`down_mbps` и `alpn` для Xray `hysteria2`).
+
+## Проверка целостности
+- `monarch-core-v0.4.0-arm64-v8a.so` (`4657256` байт): `f6fc4a69f5b1099dcd4cd51cf7919ca49890c6e2874b67022292305ab8eb125a`
+- `monarch-core-v0.4.0-armeabi-v7a.so` (`2936892` байт): `f92f3eb6df82ffd45f96c2df0f3c733eff6d9a1177a6f0082304d051f3d10f0e`
+- `monarch-core-v0.4.0.aar` (`3153702` байт): `bb920f4ff2a027d8e127fa41de756db55e925c9833accf448e5f8f00b0031d0f`
+
+---
+
 # Monarch Core v0.3.0
 
 Релизные Android-библиотеки ядра (`16 КБ` ELF alignment для `.so` и `arm64-v8a` AAR).
